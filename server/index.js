@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createApp } from './contact.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const app = createApp();
+app.use(express.static(path.join(root,'dist')));
+app.get('/{*path}', (_req,res)=>res.sendFile(path.join(root,'dist/index.html')));
+app.listen(Number(process.env.PORT || 3001), ()=> console.log(`SERVFPV server: http://localhost:${process.env.PORT || 3001}`));
