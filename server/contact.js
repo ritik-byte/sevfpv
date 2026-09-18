@@ -18,7 +18,7 @@ export function createApp({env = process.env, transport} = {}) {
     if(typeof name !== 'string' || name.trim().length < 2 || name.length > 100 || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /[\r\n]/.test(email) || typeof phone !== 'string' || phone.length > 30 || !['Custom drone build','Drone products','Ready-to-fly drone','Other'].includes(interest) || typeof message !== 'string' || message.trim().length < 20 || message.length > 5000 || consent !== true) return res.status(400).json({error:'Please complete all required fields. Your message must be at least 20 characters.'});
     if(!mailer) return res.status(503).json({error:'Our contact form is temporarily unavailable. Please try again later or visit servfpv.store.'});
     try {
-      await mailer.sendMail({from:env.SMTP_FROM,to:env.CONTACT_TO,replyTo:email,subject:`SERVFPV enquiry: ${interest}`,text:`Name: ${name.trim()}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\nInterest: ${interest}\n\n${message.trim()}\n\nThe sender consented to being contacted about this enquiry.`});
+      await mailer.sendMail({from:env.SMTP_FROM,to:env.CONTACT_TO,replyTo:email,subject:`SARVFPV enquiry: ${interest}`,text:`Name: ${name.trim()}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\nInterest: ${interest}\n\n${message.trim()}\n\nThe sender consented to being contacted about this enquiry.`});
       res.json({success:true});
     } catch(error) { console.error('Contact delivery failed:', error.code || 'SMTP_ERROR'); res.status(502).json({error:'Your message could not be delivered. Please try again shortly.'}); }
   });

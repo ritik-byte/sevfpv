@@ -1,4 +1,4 @@
-# SERVFPV
+# SARVFPV
 
 React + React Router marketing website with original FPV concept imagery, a Three.js drone explorer and a server-side SMTP contact form.
 
@@ -49,7 +49,7 @@ Browser tests use locally installed Microsoft Edge. Change `channel` in `playwri
 
 - Routes: `/`, `/drones`, `/custom-build`, `/about`, `/contact`, `/privacy`, plus a 404 page.
 - Store links go to `https://servfpv.store`; checkout and live inventory belong to that store.
-- Original provided emblem is kept intact. The website uses the requested spelling **SERVFPV**, although the supplied logo contains “SARV FPV”.
+- Original provided emblem is kept intact. The website uses **SARVFPV**, matching the supplied “SARV FPV” logo.
 - Generated drone/workbench visuals and the procedural 3D model are illustrative concepts, not verified product listings. No invented product prices or company statistics.
 - Self-hosted fonts, responsive layouts, reduced-motion support and a WebGL fallback.
 - SMTP form includes server validation, consent, a honeypot, request size limits, origin checks, rate limiting and genuine success/failure feedback. No contact data is persisted to a database.
