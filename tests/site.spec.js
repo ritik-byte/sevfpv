@@ -208,3 +208,16 @@ test('mobile navigation and layouts fit the screen across all routes', async ({ 
   await page.getByRole('navigation').getByText('Home', { exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Built for your');
 });
+
+test('ByteLab project and navigation link to the simulator', async ({ page }) => {
+  for (const route of ['/', '/drone-labs']) {
+    await page.goto(route);
+    const project = page.getByRole('region', { name: 'ByteLab' });
+    await expect(project).toContainText('embedded system');
+    for (const link of [project.getByRole('link', { name: 'Open ByteLab' }),
+      page.getByRole('navigation').getByText('ByteLab')]) {
+      await expect(link).toHaveAttribute('href', 'https://www.bytelab.in.net/');
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+  }
+});

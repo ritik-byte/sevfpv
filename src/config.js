@@ -1,3 +1,4 @@
+export const BYTELAB_URL = 'https://www.bytelab.in.net/';
 export const STORE_URL = 'https://servfpv.store';
 
 const rawWhatsappUrl =

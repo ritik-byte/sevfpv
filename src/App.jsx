@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Box,
   Check,
-  ChevronDown,
   Cpu,
   Crosshair,
   FlaskConical,
@@ -20,7 +19,6 @@ import {
   Radio,
   Rotate3D,
   Send,
-  SlidersHorizontal,
   Sun,
   Wrench,
   X,
@@ -28,6 +26,7 @@ import {
 import DroneQuoteWizard from './components/DroneQuoteWizard';
 import PrintStudioForm from './components/PrintStudioForm';
 import {
+  BYTELAB_URL,
   CONTACT_EMAIL,
   GALLERY_ITEMS,
   STORE_URL,
@@ -70,7 +69,6 @@ function Brand() {
       <img src="/images/servfpv-logo.png" alt="SARVFPV emblem" />
       <span>
         SARV<span className="orange">FPV</span>
-        <small>DRONE LABS · 3D STUDIO</small>
       </span>
     </Link>
   );
@@ -98,12 +96,6 @@ function Header({ theme, onToggleTheme }) {
 
   return (
     <>
-      <div className="announcement">
-        <span>CUSTOM DRONE BUILDS · DRONE LABS · 3D DESIGN & PRINTING</span>
-        <a href={STORE_URL} target="_blank" rel="noreferrer">
-          Explore the SARVFPV store <ArrowUpRight size={12} />
-        </a>
-      </div>
       <header className="header">
         <Brand />
         <nav className={open ? 'nav open' : 'nav'} aria-label="Main navigation">
@@ -114,7 +106,10 @@ function Header({ theme, onToggleTheme }) {
           <NavLink to="/drone-labs">Drone Labs</NavLink>
           <NavLink to="/custom-build">Custom builds</NavLink>
           <NavLink to="/3d-printing">3D Print & Design</NavLink>
-          <NavLink to="/about">About us</NavLink>
+          <a href={BYTELAB_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+            ByteLab <ArrowUpRight size={13} />
+          </a>
+          <NavLink to="/about">About</NavLink>
           <NavLink to="/contact">Contact</NavLink>
         </nav>
         <div className="header-actions">
@@ -150,8 +145,7 @@ function Footer() {
       <div className="footer-top">
         <Brand />
         <p>
-          Custom drone engineering, Drone Labs prototyping, and 3D custom & decorative printing
-          built around your exact requirements.
+          We build and tune drones, prototype flight systems and print custom parts.
         </p>
         <div>
           <span className="footer-label">SERVICES</span>
@@ -159,6 +153,9 @@ function Footer() {
           <Link to="/drone-labs">Drone Labs & VTOL</Link>
           <Link to="/3d-printing">3D design & print</Link>
           <Link to="/drones">Explore FPV</Link>
+          <a href={BYTELAB_URL} target="_blank" rel="noreferrer">
+            ByteLab simulator <ArrowUpRight size={12} />
+          </a>
           <a href={STORE_URL} target="_blank" rel="noreferrer">
             Online store <ArrowUpRight size={12} />
           </a>
@@ -247,11 +244,9 @@ const catalogItems = [
   },
 ];
 
-function CategoryCards({ filtered = false, homeOnly = false }) {
+function CategoryCards({ filtered = false }) {
   const [filter, setFilter] = useState('All');
-  const items = homeOnly
-    ? [catalogItems[0], catalogItems[2], catalogItems[3]]
-    : catalogItems.filter((c) => filter === 'All' || c.filter === filter);
+  const items = catalogItems.filter((c) => filter === 'All' || c.filter === filter);
 
   return (
     <>
@@ -331,16 +326,8 @@ function Community() {
         <Radio size={36} />
       </div>
       <div>
-        <Label>EASY CONTACT · DIRECT RESPONSE</Label>
-        <h2>
-          Have a question or project?
-          <br />
-          Reach our builders directly.
-        </h2>
-        <p>
-          Whether you are planning your first FPV rig, testing a Drone Lab airframe, or ordering a
-          custom decorative 3D print, send your details or message us on WhatsApp.
-        </p>
+        <h2>Talk to the workshop</h2>
+        <p>Send us a sketch, a parts list or a question about your build.</p>
       </div>
       <div className="community-actions">
         <Button to="/contact">Contact us</Button>
@@ -361,18 +348,11 @@ function PresetCatalog() {
     <section id="quick-ask" className="section preset-catalog">
       <div className="section-heading">
         <div>
-          <Label>PREDEFINED CONFIGURATIONS · 1-CLICK QUOTE</Label>
-          <h2>
-            Pick a standard build
-            <br />
-            or 3D print preset.
-          </h2>
+          <Label>REQUEST A QUOTE</Label>
+          <h2>Drone builds and 3D prints</h2>
         </div>
         <div>
-          <p>
-            Not sure where to start? Choose one of our proven drone or 3D printing specifications
-            below to pre-fill your quote form automatically.
-          </p>
+          <p>Choose a starting point and adjust the specifications in your quote.</p>
           <div className="filters" role="tablist" aria-label="Preset category">
             <button
               type="button"
@@ -455,14 +435,10 @@ function WorkshopGallery() {
     <section className="section gallery-section">
       <div className="section-heading">
         <div>
-          <Label>FROM OUR BENCH & FIELD</Label>
-          <h2>Real builds. Real prints.</h2>
+          <Label>WORKSHOP GALLERY</Label>
+          <h2>On the bench and in flight</h2>
         </div>
         <div>
-          <p>
-            Photos straight from our workbench, test tarmac, and 3D printers — from VTOL prototypes
-            and multi-size FPV fleets to custom decorative prints.
-          </p>
           <Link className="text-link" to="/drone-labs">
             See Drone Labs capabilities <Arrow />
           </Link>
@@ -486,201 +462,52 @@ function WorkshopGallery() {
   );
 }
 
+function ByteLabFeature() {
+  return (
+    <section className="bytelab section" aria-labelledby="bytelab-heading">
+      <div>
+        <Label>SOFTWARE PROJECT</Label>
+        <h2 id="bytelab-heading">ByteLab</h2>
+        <h3>Circuit design and simulation</h3>
+        <p>
+          Test an IoT device or embedded system before wiring it up. Connect components,
+          run Arduino code and inspect the readings in your browser.
+        </p>
+        <Button href={BYTELAB_URL}>Open ByteLab</Button>
+      </div>
+      <a href={BYTELAB_URL} target="_blank" rel="noreferrer">
+        <img src="/images/bytelab.jpg" width="1040" height="810" loading="lazy"
+          alt="Explore ByteLab’s Arduino distance sensor circuit and sample measurement" />
+      </a>
+    </section>
+  );
+}
+
 function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="hero-grid" />
-        <div className="hero-copy">
-          <Label>CUSTOM DRONES · DRONE LABS · 3D STUDIO</Label>
-          <h1>
-            Built for your
-            <br />
-            kind of <em>flight.</em>
-          </h1>
+      <section className="flight">
+        <img src="/images/fpv-hero.png" alt="Carbon fibre FPV quadcopter with orange propellers" fetchPriority="high" />
+        <div>
+          <h1>Custom drones.<br />Built for your flight.</h1>
           <p>
-            Custom FPV & heavy-lift drone builds, hands-on Drone Labs prototyping, and custom 3D
-            CAD design & decorative printing — made around your exact requirements.
+            We assemble, tune and test FPV drones for freestyle, filming and long-range flights.
+            Tell us how you fly and we’ll put together a parts list and quote.
           </p>
-          <div className="hero-actions">
-            <Button to="/custom-build#quote">Quick build quote</Button>
-            <Button to="/3d-printing" secondary>
-              3D design & print
-            </Button>
+          <div className="flight-links">
+            <Button to="/custom-build#quote">Request a build quote</Button>
+            <Link to="/custom-build#explorer"><Rotate3D size={19} /> Explore in 3D</Link>
           </div>
-          <div className="hero-note">
-            <span className="status-dot" /> FAST QUOTES · PHOTO OR 3D FILE ACCEPTED · DIRECT
-            WORKBENCH SUPPORT
-          </div>
-        </div>
-        <div className="hero-visual">
-          <span className="huge-fpv" aria-hidden="true">
-            FPV
-          </span>
-          <img
-            className="hero-drone"
-            src="/images/fpv-hero.png"
-            alt="Custom carbon-fiber FPV quadcopter"
-            fetchPriority="high"
-          />
-          <div className="visual-coordinate">SARVFPV · WORKSHOP & LABS</div>
-          <div className="drone-callout">
-            <span className="callout-line" />
-            <small>
-              PURPOSE-BUILT.
-              <br />
-              <strong>TESTED ON BENCH & FIELD.</strong>
-            </small>
-          </div>
-          <span className="visual-caption">CUSTOM FPV · VTOL · 3D PRINTED PARTS</span>
-          <Link to="/custom-build#explorer" className="explore-3d">
-            <Rotate3D size={17} /> Explore in 3D <ArrowUpRight size={14} />
-          </Link>
-        </div>
-        <div className="hero-bottom">
-          <span>
-            <span className="orange">01</span> / DRONES, LABS & 3D MANUFACTURING
-          </span>
-          <a href="#possibilities">
-            SCROLL TO EXPLORE <ChevronDown size={15} />
-          </a>
         </div>
       </section>
-
-      <div className="benefit-strip">
-        {[
-          [SlidersHorizontal, 'Simple 3-step build quotes'],
-          [FlaskConical, 'Drone Labs & VTOL R&D'],
-          [Layers, '3D print from file or photo'],
-          [MessageCircle, 'Direct email & WhatsApp help'],
-        ].map(([Icon, t]) => (
-          <div key={t}>
-            <Icon size={20} />
-            <span>{t}</span>
-          </div>
-        ))}
+      <div className="workshop-links">
+        <Link to="/drone-labs">Drone Labs <ArrowRight size={19} /></Link>
+        <Link to="/3d-printing">3D design &amp; printing <ArrowRight size={19} /></Link>
+        <a href={BYTELAB_URL} target="_blank" rel="noreferrer">ByteLab simulator <Arrow /></a>
       </div>
-
-      <section id="possibilities" className="section collection">
-        <div className="section-heading">
-          <div>
-            <Label>WHAT WE DO</Label>
-            <h2>
-              Custom drones, labs,
-              <br />
-              and 3D creation.
-            </h2>
-          </div>
-          <div>
-            <p>
-              Select what you are looking for — configure a custom drone, book Drone Labs support,
-              or send a photo or 3D file for custom printing.
-            </p>
-            <Link className="text-link" to="/drones">
-              Explore all services <Arrow />
-            </Link>
-          </div>
-        </div>
-        <CategoryCards homeOnly />
-      </section>
-
-      <PresetCatalog />
-
-      <section className="custom-feature section">
-        <div className="workbench-photo">
-          <img
-            src="/images/heavylift-quad.jpg"
-            alt="Custom carbon heavy-lift quadcopter built with flight controller and GPS mast"
-          />
-          <div className="photo-tag">
-            <FlaskConical size={17} /> SARVFPV DRONE LABS & CUSTOM BENCH
-          </div>
-        </div>
-        <div className="custom-copy">
-          <Label>QUICK REQUIREMENT TO QUOTE</Label>
-          <h2>
-            Share your mission.
-            <br />
-            <span className="muted">We send your build quote.</span>
-          </h2>
-          <p>
-            No complicated forms. Tell us your flying style, payload or range needs, and target
-            budget in three quick steps. We review every detail and reply with a parts list and
-            build quote.
-          </p>
-          <ul className="check-list">
-            <li>
-              <Check /> FPV micro, 5" freestyle, 7" long-range, heavy-lift & VTOL builds
-            </li>
-            <li>
-              <Check /> Flight controller setup, PID tuning, and bench diagnostics
-            </li>
-            <li>
-              <Check /> Honest recommendations before you spend anything
-            </li>
-          </ul>
-          <div className="inline-actions">
-            <Button to="/custom-build#quote">Start 3-step quote</Button>
-            <Button to="/drone-labs" secondary>
-              Drone Labs
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <section className="custom-feature print-spotlight section">
-        <div className="custom-copy">
-          <Label>3D CUSTOM DESIGN & DECORATIVE PRINTING</Label>
-          <h2>
-            Have a 3D file? Or just a photo?
-            <br />
-            <span className="muted">We handle both.</span>
-          </h2>
-          <p>
-            From custom decorative desk pieces and personalized gifts to durable drone mounts and
-            enclosures — upload your <strong>.STL / .OBJ / .3MF / .STEP</strong> file for printing,
-            or upload a <strong>photo or sketch</strong> and we will design the 3D model for you
-            before printing.
-          </p>
-          <ul className="check-list">
-            <li>
-              <Check /> Option 1: Upload a photo/idea — we design the 3D CAD model & print it
-            </li>
-            <li>
-              <Check /> Option 2: Upload your ready 3D file with live STL inspection
-            </li>
-            <li>
-              <Check /> PLA, Matte PLA, PETG, flexible TPU, ABS/ASA & Carbon-Nylon
-            </li>
-          </ul>
-          <Button to="/3d-printing">Upload photo or 3D file</Button>
-        </div>
-        <div className="workbench-photo">
-          <img
-            src="/images/3d-hoodie-holder.jpg"
-            alt="Custom 3D printed matte black hoodie pen holder desk accessory"
-          />
-          <div className="photo-tag">
-            <Layers size={17} /> DECORATIVE & FUNCTIONAL 3D PRINTS
-          </div>
-        </div>
-      </section>
-
       <WorkshopGallery />
-
-      <section className="section process">
-        <div className="section-heading">
-          <div>
-            <Label>HOW QUOTES WORK</Label>
-            <h2>Fast from idea to workbench.</h2>
-          </div>
-          <Link to="/custom-build#quote" className="text-link">
-            Start a quote <Arrow />
-          </Link>
-        </div>
-        <BuildSteps />
-      </section>
-
+      <ByteLabFeature />
+      <PresetCatalog />
       <Community />
     </>
   );
@@ -810,6 +637,7 @@ function DroneLabs() {
           </Button>
         </div>
       </section>
+      <ByteLabFeature />
       <WorkshopGallery />
       <Community />
     </>
