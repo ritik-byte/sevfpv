@@ -1,34 +1,196 @@
-import {useEffect,useRef,useState} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Minus, Plus, RotateCcw } from 'lucide-react';
 
-export default function DroneScene({flightStyle}){
- const host=useRef(null), controlsRef=useRef(null), modelRef=useRef(null);const [failed,setFailed]=useState(false),[rotate,setRotate]=useState(false);
- useEffect(()=>{if(controlsRef.current)controlsRef.current.autoRotate=rotate;},[rotate]);
- useEffect(()=>{if(modelRef.current){modelRef.current.scale.setScalar(flightStyle==='Long-range'?1.12:flightStyle==='Cinematic'?.88:1);}},[flightStyle]);
- useEffect(()=>{
-  const container=host.current;let renderer;
-  try {renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{setFailed(true);return;}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x000000,0);container.appendChild(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label','Interactive 3D FPV drone. Drag to orbit, or use the rotate view button.');
-  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(5,5,7);
-  const controls=new OrbitControls(camera,renderer.domElement);controls.enableZoom=false;controls.enablePan=false;controls.enableDamping=true;controls.minPolarAngle=.15;controls.maxPolarAngle=Math.PI*.8;controls.autoRotateSpeed=1;controlsRef.current=controls;
-  scene.add(new THREE.HemisphereLight(0xe8f1d8,0x323525,3));const light=new THREE.DirectionalLight(0xffffff,5);light.position.set(3,6,4);scene.add(light);const rim=new THREE.DirectionalLight(0xff7022,4);rim.position.set(-4,2,-3);scene.add(rim);
-  const carbon=new THREE.MeshStandardMaterial({color:0x252a24,roughness:.55,metalness:.75}),orange=new THREE.MeshStandardMaterial({color:0xff792f,metalness:.65,roughness:.25}),black=new THREE.MeshStandardMaterial({color:0x10120f,roughness:.85}),metal=new THREE.MeshStandardMaterial({color:0x999e96,metalness:.9,roughness:.3}),glass=new THREE.MeshStandardMaterial({color:0x19495c,metalness:1,roughness:.08});
-  const model=new THREE.Group();model.rotation.y=-.25;scene.add(model);modelRef.current=model;
-  const box=(w,h,d,mat,x=0,y=0,z=0,parent=model)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
-  const cylinder=(r,h,mat,x,y,z,parent=model)=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
-  box(.95,.1,1.75,carbon,0,0,0);box(.85,.08,1.65,carbon,0,.5,0);box(.68,.42,1.05,black,0,.76,.05);box(.73,.045,.19,carbon,0,.98,.05);
-  box(.6,.08,.6,new THREE.MeshStandardMaterial({color:0x274d30,metalness:.4,roughness:.7}),0,.24,0);
-  for(const x of [-1,1])for(const z of [-1,1]){const mx=x*1.5,mz=z*1.5;const arm=box(.22,.11,2.25,carbon,mx/2,.04,mz/2);arm.rotation.y=Math.atan2(mx,mz);cylinder(.25,.3,black,mx,.2,mz);cylinder(.255,.09,orange,mx,.39,mz);cylinder(.055,.2,metal,mx,.48,mz);cylinder(.045,.45,orange,x*.36,.26,z*.64);const prop=new THREE.Group();prop.position.set(mx,.5,mz);model.add(prop);for(let k=0;k<3;k++){const blade=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),orange);blade.scale.set(.13,.018,.56);const a=k*Math.PI*2/3;blade.position.set(Math.sin(a)*.49,0,Math.cos(a)*.49);blade.rotation.y=a;prop.add(blade);}}
-  box(.57,.45,.32,black,0,.25, -.86);const lens=cylinder(.19,.16,metal,0,.27,-1.08);lens.rotation.x=Math.PI/2;const lensGlass=cylinder(.155,.025,glass,0,.27,-1.17);lensGlass.rotation.x=Math.PI/2;
-  const antenna=cylinder(.025,.8,black,.25,.84,.79);antenna.rotation.x=.2;cylinder(.095,.21,black,.25,1.3,.88);
-  const grid=new THREE.GridHelper(12,24,0x485235,0x2d3423);grid.position.y=-.85;scene.add(grid);
-  const size=()=>{const w=container.clientWidth,h=container.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};const observer=new ResizeObserver(size);observer.observe(container);size();
-  let visible=true;const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});visibility.observe(container);
-  renderer.setAnimationLoop(()=>{if(visible){controls.update();renderer.render(scene,camera);}});
-  const contextLost=(event)=>{event.preventDefault();setFailed(true);};renderer.domElement.addEventListener('webglcontextlost',contextLost);
-  return ()=>{renderer.setAnimationLoop(null);observer.disconnect();visibility.disconnect();controls.dispose();scene.traverse(obj=>{obj.geometry?.dispose();if(obj.material){const materials=Array.isArray(obj.material)?obj.material:[obj.material];materials.forEach(m=>m.dispose());}});renderer.domElement.removeEventListener('webglcontextlost',contextLost);renderer.dispose();renderer.domElement.remove();controlsRef.current=null;modelRef.current=null;};
- },[]);
- return <div className="drone-scene">{failed?<div className="scene-fallback"><img src="/images/fpv-hero.png" alt="FPV drone build concept"/><p>3D isn’t available in this browser. Explore the build concept above.</p></div>:<><div className="canvas-host" ref={host}/><div className="scene-toolbar"><span>DRAG TO EXPLORE · CONCEPT MODEL</span><button onClick={()=>setRotate(!rotate)} aria-pressed={rotate}>{rotate?'Pause rotation':'Rotate view'}</button></div></>}</div>;
+const models = {
+  Freestyle: ['racing-fpv-drone', 'Racing FPV'],
+  Cinematic: ['cinewhoop-fpv-drone', 'Cinewhoop FPV'],
+  'Long-range': ['quadcopter-drone', 'Quadcopter'],
+};
+
+function disposeModel(model) {
+  model?.traverse(({ geometry, material }) => {
+    geometry?.dispose();
+    if (!material) return;
+    for (const texture of Object.values(material)) {
+      if (texture?.isTexture) {
+        texture.source.data?.close?.();
+        texture.dispose();
+      }
+    }
+    material.dispose();
+  });
+}
+
+export default function DroneScene({ flightStyle }) {
+  const [slug, title] = models[flightStyle];
+  const host = useRef(null);
+  const viewer = useRef(null);
+  const [status, setStatus] = useState('loading');
+  const [spin, setSpin] = useState(false);
+
+  useEffect(() => {
+    const container = host.current;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      setStatus('failed');
+      return;
+    }
+    const canvas = renderer.domElement;
+    container.appendChild(canvas);
+    canvas.setAttribute('aria-label', '3D drone model. Drag to orbit or use the controls below.');
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.03, 40);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enablePan = false;
+    controls.autoRotateSpeed = 1.3;
+    const room = new RoomEnvironment();
+    const generator = new THREE.PMREMGenerator(renderer);
+    const studio = generator.fromScene(room, 0.04);
+    scene.environment = studio.texture;
+    generator.dispose();
+    room.dispose();
+    const light = new THREE.DirectionalLight(0xfff4df, 2.1);
+    light.position.set(3, 6, 4);
+    const rim = new THREE.DirectionalLight(0xc9e2ff, 3);
+    rim.position.set(-4, 3, -3);
+    scene.add(light, rim);
+
+    let model, activeSlug, visible = false, disposed = false, frame, last;
+    function draw(time) {
+      frame = null;
+      if (!visible || disposed || !model) return;
+      if (controls.autoRotate) {
+        controls.update(Math.min((time - (last ?? time)) / 1000, 0.05));
+        requestDraw();
+      }
+      last = time;
+      renderer.render(scene, camera);
+    }
+    function requestDraw() {
+      if (!frame && visible && !disposed) frame = requestAnimationFrame(draw);
+    }
+    controls.addEventListener('change', requestDraw);
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) requestDraw();
+    });
+    visibility.observe(container);
+
+    function reset() {
+      const cine = activeSlug === 'cinewhoop-fpv-drone';
+      const distance = (cine ? 3.82 : 3.5) / Math.min(1, camera.aspect / 1.32);
+      camera.setViewOffset(camera.aspect, 1, 0, cine ? 0.1 : 0.045, camera.aspect, 1);
+      camera.position.set(0.48, 0.54, 1).setLength(distance);
+      controls.minDistance = distance * 0.38;
+      controls.maxDistance = distance * 1.65;
+      controls.target.set(0, 0, 0);
+      controls.update();
+      requestDraw();
+    }
+    function resize() {
+      const { clientWidth: w, clientHeight: h } = container;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      reset();
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    resize();
+    const fail = () => { if (!disposed) setStatus('failed'); };
+    canvas.addEventListener('webglcontextlost', fail);
+    viewer.current = {
+      controls, reset, requestDraw,
+      zoom: factor => {
+        camera.position.multiplyScalar(factor);
+        controls.update();
+        requestDraw();
+      },
+      load: (slug, signal) => {
+        activeSlug = slug;
+        setStatus('loading');
+        if (model) {
+          scene.remove(model);
+          disposeModel(model);
+          model = null;
+          renderer.clear();
+        }
+        fetch('/models/' + slug + '.glb', { signal })
+          .then(response => {
+            if (!response.ok) throw Error('Model unavailable');
+            return response.arrayBuffer();
+          })
+          .then(bytes => new GLTFLoader().parseAsync(bytes, ''))
+          .then(({ scene: loaded }) => {
+            if (disposed || signal.aborted) return disposeModel(loaded);
+            model = loaded;
+            const box = new THREE.Box3().setFromObject(model);
+            model.position.sub(box.getCenter(new THREE.Vector3()));
+            scene.add(model);
+            reset();
+            setStatus('ready');
+          })
+          .catch(() => { if (!signal.aborted) fail(); });
+      },
+    };
+    return () => {
+      disposed = true;
+      viewer.current = null;
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      observer.disconnect();
+      controls.dispose();
+      disposeModel(model);
+      studio.dispose();
+      canvas.removeEventListener('webglcontextlost', fail);
+      renderer.dispose();
+      canvas.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const request = new AbortController();
+    viewer.current?.load(slug, request.signal);
+    return () => request.abort();
+  }, [slug]);
+
+  useEffect(() => {
+    if (!viewer.current) return;
+    viewer.current.controls.autoRotate = spin;
+    viewer.current.requestDraw();
+  }, [spin]);
+
+  return (
+    <div className="drone-scene" data-model={slug} data-status={status}>
+      <div className="canvas-host" ref={host} />
+      <strong className="model-title">{title}</strong>
+      <a className="model-credit" href={'https://mint.gg/free-3d-models/' + slug}
+        target="_blank" rel="noreferrer">Mint / CC0</a>
+      {status === 'loading' && <div className="model-message" role="status">Loading 3D model...</div>}
+      {status === 'failed' && (
+        <div className="scene-fallback">
+          <img src={'/models/' + slug + '.jpg'} alt={title} />
+          <p>Static preview. Interactive 3D is unavailable.</p>
+        </div>
+      )}
+      {status === 'ready' && (
+        <div className="scene-toolbar">
+          <button aria-label="Zoom out" onClick={() => viewer.current.zoom(1.2)}><Minus size={17} /></button>
+          <button aria-label="Zoom in" onClick={() => viewer.current.zoom(1 / 1.2)}><Plus size={17} /></button>
+          <button aria-label="Reset view" onClick={() => { setSpin(false); viewer.current.reset(); }}><RotateCcw size={16} /></button>
+          <button onClick={() => setSpin(!spin)} aria-pressed={spin}>{spin ? 'Pause rotation' : 'Rotate view'}</button>
+        </div>
+      )}
+    </div>
+  );
 }

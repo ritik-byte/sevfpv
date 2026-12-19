@@ -1101,64 +1101,69 @@ em {
 
 .drone-scene {
   position: relative;
-  min-height: 440px;
-  background: radial-gradient(ellipse at center, #2a3022, #151712 78%);
+  isolation: isolate;
+  min-height: 460px;
   overflow: hidden;
+  color: #222622;
+  background: radial-gradient(ellipse at 50% 35%, #fff, #e0e3e3 95%);
 }
-
-.canvas-host {
-  height: 100%;
-  min-height: 440px;
-  width: 100%;
+.drone-scene[data-status="ready"]::before {
+  content: '';
+  position: absolute;
+  inset: 68% 14% 13%;
+  background: radial-gradient(ellipse, #27231c40, transparent 68%);
+}
+.canvas-host, .model-message, .scene-fallback {
   position: absolute;
   inset: 0;
-  touch-action: pan-y;
 }
-
 .canvas-host canvas {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  cursor: grab;
 }
-
+.canvas-host canvas:active { cursor: grabbing; }
+.model-title, .model-credit {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 14px;
+  z-index: 1;
+}
+.model-credit { left: auto; right: 20px; font-size: 12px; text-decoration: underline; }
 .scene-toolbar {
   position: absolute;
   bottom: 18px;
-  left: 18px;
-  right: 18px;
+  left: 0;
+  right: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
 }
-
-.scene-toolbar span {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: #c5ccb2;
-}
-
 .scene-toolbar button {
-  background: #202719;
-  border: 1px solid #555f43;
-  color: #dce5ce;
-  font-size: 11px;
-  padding: 8px 13px;
-}
-
-.scene-loading {
+  pointer-events: auto;
   display: grid;
   place-items: center;
-  min-height: 400px;
-  color: var(--muted);
+  background: #fff;
+  border: 1px solid #c6cac8;
+  color: #232521;
+  font-size: 12px;
+  padding: 0 11px;
+  height: 42px;
+  min-width: 42px;
+}
+.scene-toolbar button:hover, .scene-toolbar button[aria-pressed=true] { color: white; background: #212420; }
+.scene-loading, .model-message, .scene-fallback {
+  display: grid;
+  place-items: center;
   font-size: 13px;
 }
-
-.scene-fallback {
-  padding: 30px;
-  text-align: center;
-  color: #e2e5d8;
+.scene-fallback img { width: 100%; max-height: 100%; object-fit: contain; }
+.scene-fallback p { position: absolute; bottom: 8px; font-size: 12px; color: #232521; }
+@media (max-width: 980px) {
+  .drone-scene, .scene-loading { grid-row: 1; min-height: clamp(335px, 94vw, 480px); }
 }
 
 /* Drone Labs Page */

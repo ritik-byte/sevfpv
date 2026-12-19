@@ -850,11 +850,10 @@ function CustomBuild() {
 
         <div id="explorer" className="build-explorer">
           <div className="explorer-copy">
-            <Label>INTERACTIVE CONCEPT VIEWER</Label>
-            <h2>Inspect a 3D frame layout.</h2>
+            <Label>3D DRONE EXPLORER</Label>
+            <h2>Explore the airframes.</h2>
             <p>
-              Preview how different flying goals change the build approach, then send an enquiry
-              pre-filled with your chosen flight style.
+              Choose a flight style to switch models. Drag to look around or zoom in to inspect the frame and camera.
             </p>
             <div className="style-options">
               {['Freestyle', 'Cinematic', 'Long-range'].map((s) => (
@@ -886,7 +885,7 @@ function CustomBuild() {
               Enquire about this build
             </Button>
             <small className="art-note">
-              Interactive 3D reference model. Exact parts and pricing are confirmed in your quote.
+              Models illustrate the airframe styles. Your quote confirms the actual parts and price.
             </small>
           </div>
           <Suspense fallback={<div className="scene-loading">Loading your 3D workbench…</div>}>

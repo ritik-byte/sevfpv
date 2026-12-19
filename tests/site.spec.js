@@ -225,3 +225,32 @@ test('ByteLab has its own project, examples and distance calculation', async ({ 
   await page.getByRole('link', { name: 'Explore ByteLab' }).click();
   await expect(page).toHaveURL(/bytelab$/);
 });
+
+test('3D explorer switches models and resets rotation', async ({ page }) => {
+  await page.goto('/custom-build#explorer');
+  const scene = page.locator('.drone-scene');
+  for (const [style, slug] of [
+    ['Freestyle', 'racing-fpv-drone'],
+    ['Cinematic', 'cinewhoop-fpv-drone'],
+    ['Long-range', 'quadcopter-drone'],
+  ]) {
+    const response = style === 'Freestyle' ? null : page.waitForResponse(r => r.url().endsWith(slug + '.glb'));
+    await page.locator('.style-options').getByText(style).click();
+    if (response) expect((await response).ok()).toBeTruthy();
+    await expect(scene).toHaveAttribute('data-model', slug);
+    await expect(scene).toHaveAttribute('data-status', 'ready', { timeout: 15000 });
+  }
+  await scene.getByRole('button', { name: 'Zoom in' }).click();
+  await scene.getByRole('button', { name: 'Rotate view' }).click();
+  await expect(scene.getByText('Pause rotation')).toBeVisible();
+  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await expect(scene.getByText('Rotate view')).toBeVisible();
+});
+
+test('3D explorer shows the matching image when a model cannot load', async ({ page }) => {
+  await page.route('**/models/*.glb', route => route.abort());
+  await page.goto('/custom-build#explorer');
+  const preview = page.locator('.scene-fallback img');
+  await expect(preview).toHaveAttribute('src', '/models/racing-fpv-drone.jpg');
+  await preview.evaluate(image => image.decode());
+});
