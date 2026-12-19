@@ -192,6 +192,7 @@ test('mobile navigation and layouts fit the screen across all routes', async ({ 
     '/',
     '/drones',
     '/drone-labs',
+    '/bytelab',
     '/custom-build',
     '/3d-printing',
     '/about',
@@ -209,15 +210,18 @@ test('mobile navigation and layouts fit the screen across all routes', async ({ 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Built for your');
 });
 
-test('ByteLab project and navigation link to the simulator', async ({ page }) => {
-  for (const route of ['/', '/drone-labs']) {
-    await page.goto(route);
-    const project = page.getByRole('region', { name: 'ByteLab' });
-    await expect(project).toContainText('embedded system');
-    for (const link of [project.getByRole('link', { name: 'Open ByteLab' }),
-      page.getByRole('navigation').getByText('ByteLab')]) {
-      await expect(link).toHaveAttribute('href', 'https://www.bytelab.in.net/');
-      await expect(link).toHaveAttribute('target', '_blank');
-    }
-  }
+test('ByteLab has its own project, examples and distance calculation', async ({ page }) => {
+  await page.goto('/drone-labs');
+  await expect(page.locator('main')).not.toContainText('ByteLab');
+  await page.getByRole('navigation').getByText('ByteLab').click();
+  await expect(page).toHaveURL(/bytelab$/);
+  await expect(page.locator('h1')).toHaveText('ByteLab');
+  await expect(page.getByRole('link', { name: 'Start designing' })).toHaveAttribute('href', 'https://www.bytelab.in.net/');
+  await expect(page.locator('.byte-columns figure')).toHaveCount(3);
+  await expect(page.locator('output')).toHaveText('60.0 cm');
+  await page.getByRole('slider').press('ArrowRight');
+  await expect(page.locator('output')).toHaveText('61.0 cm');
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Explore ByteLab' }).click();
+  await expect(page).toHaveURL(/bytelab$/);
 });

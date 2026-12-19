@@ -84,6 +84,7 @@ function Header({ theme, onToggleTheme }) {
     const names = {
       '/': 'Custom Drones, Drone Labs & 3D Design',
       '/drones': 'Explore FPV & Platforms',
+      '/bytelab': 'ByteLab · Virtual Electronics Lab',
       '/drone-labs': 'Drone Labs & R&D',
       '/custom-build': 'Custom Drone Builds & Quick Quote',
       '/3d-printing': '3D Custom Design & Decorative Printing',
@@ -106,9 +107,7 @@ function Header({ theme, onToggleTheme }) {
           <NavLink to="/drone-labs">Drone Labs</NavLink>
           <NavLink to="/custom-build">Custom builds</NavLink>
           <NavLink to="/3d-printing">3D Print & Design</NavLink>
-          <a href={BYTELAB_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            ByteLab <ArrowUpRight size={13} />
-          </a>
+          <NavLink to="/bytelab">ByteLab</NavLink>
           <NavLink to="/about">About</NavLink>
           <NavLink to="/contact">Contact</NavLink>
         </nav>
@@ -153,14 +152,13 @@ function Footer() {
           <Link to="/drone-labs">Drone Labs & VTOL</Link>
           <Link to="/3d-printing">3D design & print</Link>
           <Link to="/drones">Explore FPV</Link>
-          <a href={BYTELAB_URL} target="_blank" rel="noreferrer">
-            ByteLab simulator <ArrowUpRight size={12} />
-          </a>
           <a href={STORE_URL} target="_blank" rel="noreferrer">
             Online store <ArrowUpRight size={12} />
           </a>
         </div>
         <div>
+          <span className="footer-label">PROJECTS</span>
+          <Link to="/bytelab">ByteLab electronics lab</Link>
           <span className="footer-label">CONNECT</span>
           <Link to="/contact">Contact & enquiry</Link>
           <Link to="/about">About SARVFPV</Link>
@@ -462,24 +460,110 @@ function WorkshopGallery() {
   );
 }
 
-function ByteLabFeature() {
+function ByteLabFeature({ standalone = false }) {
+  const Heading = standalone ? 'h1' : 'h2';
+  const destination = standalone ? { href: BYTELAB_URL, target: '_blank', rel: 'noreferrer' } : { to: '/bytelab' };
+  const Preview = standalone ? 'a' : Link;
   return (
     <section className="bytelab section" aria-labelledby="bytelab-heading">
       <div>
         <Label>SOFTWARE PROJECT</Label>
-        <h2 id="bytelab-heading">ByteLab</h2>
-        <h3>Circuit design and simulation</h3>
+        <Heading id="bytelab-heading">ByteLab</Heading>
+        <p className="byte-subtitle">Virtual electronics lab</p>
         <p>
-          Test an IoT device or embedded system before wiring it up. Connect components,
-          run Arduino code and inspect the readings in your browser.
+          ByteLab is our browser-based workspace for circuit design, Arduino programming and
+          analog analysis. Wire a sensor, run a sketch and see how the readings change.
         </p>
-        <Button href={BYTELAB_URL}>Open ByteLab</Button>
+        {standalone ? (
+          <Button href={BYTELAB_URL}>Start designing</Button>
+        ) : (
+          <Link className="button" to="/bytelab">Explore ByteLab <ArrowRight size={18} /></Link>
+        )}
       </div>
-      <a href={BYTELAB_URL} target="_blank" rel="noreferrer">
-        <img src="/images/bytelab.jpg" width="1040" height="810" loading="lazy"
-          alt="Explore ByteLab’s Arduino distance sensor circuit and sample measurement" />
-      </a>
+      <Preview {...destination}>
+        <img src="/images/bytelab.jpg" width="1040" height="810" loading={standalone ? 'eager' : 'lazy'}
+          alt="ByteLab’s Arduino distance sensor circuit and sample measurement" />
+      </Preview>
     </section>
+  );
+}
+
+const circuitExamples = [
+  ['blink', 'Two LEDs, one rhythm', 'Change the delay in the sketch to make the two LEDs alternate faster or slower.'],
+  ['ultrasonic', 'Ultrasonic distance example', 'Move the target and watch the Serial output. Try a missing echo to see how the sketch handles a timeout.'],
+  ['lcd', 'Build a live LCD dashboard', 'Use the LiquidCrystal library to display changing readings on a 16 × 2 screen.'],
+];
+
+function DistanceDemo() {
+  const [pulse, setPulse] = useState(3480);
+  const distance = (pulse / 58).toFixed(1);
+  return (
+    <section className="distance-demo" aria-labelledby="distance-title">
+      <div>
+        <Label>ARDUINO UNO · HC-SR04</Label>
+        <h2 id="distance-title">Measure distance with an echo</h2>
+        <p>
+          An ultrasonic sensor sends out a pulse and waits for the echo. A longer wait means
+          a more distant object. Move the slider to see how the sketch estimates the
+          one-way distance from the round-trip time.
+        </p>
+        <pre><code>{'distanceCm = duration / 58.0;\nSerial.println(distanceCm);'}</code></pre>
+      </div>
+      <div className="pulse-control">
+        <label htmlFor="pulse">Echo duration <strong>{pulse} µs</strong></label>
+        <input id="pulse" type="range" min="116" max="11600" step="58" value={pulse}
+          aria-valuetext={pulse + ' microseconds'} onChange={event => setPulse(Number(event.target.value))} />
+        <output htmlFor="pulse" aria-label="Estimated distance">{distance} cm</output>
+        <small>Illustrative calculation · {pulse} µs ÷ 58 µs/cm</small>
+      </div>
+    </section>
+  );
+}
+
+function ByteLabPage() {
+  return (
+    <article className="byte-project">
+      <ByteLabFeature standalone />
+      <div className="section">
+        <div className="byte-intro">
+          <h2>What can you test?</h2>
+          <p>Students and educators can explore a circuit together. Makers and engineers can
+            check individual parts of an IoT or embedded system before assembling hardware.</p>
+        </div>
+        <div className="byte-columns">
+          <div>
+            <h3>Arduino programs</h3>
+            <p>Choose an Uno, Nano or Mega. Add components, wire the pins and write a sketch.
+              Select <strong>Build sketch</strong>, then <strong>Run</strong>. Open <strong>Serial</strong> to check the readings.</p>
+          </div>
+          <div>
+            <h3>Analog circuits</h3>
+            <p>In the separate SPICE workspace, set component values and run DC, transient,
+              AC or noise analysis. Change a capacitor and compare the response.</p>
+          </div>
+          <div>
+            <h3>Measurements</h3>
+            <p>Inspect readings and waveforms, then export your work to share the experiment
+              with a class or review a design with your team.</p>
+          </div>
+        </div>
+        <DistanceDemo />
+        <div className="byte-intro">
+          <h2>Try a circuit in ByteLab</h2>
+          <p>Open ByteLab and find these Arduino Uno projects under “Explore an example”.
+            Each one comes with a wired circuit and a sketch you can edit.</p>
+        </div>
+        <div className="byte-columns">
+          {circuitExamples.map(([id, title, text]) => (
+            <figure key={id}>
+              <img loading="lazy" src={'/images/lab-' + id + '.webp'} alt={title + ' wiring on the ByteLab canvas'} />
+              <figcaption><h3>{title}</h3><p>{text}</p></figcaption>
+            </figure>
+          ))}
+        </div>
+        <Button href={BYTELAB_URL + '#bl-flow-panel'}>Open ByteLab</Button>
+      </div>
+    </article>
   );
 }
 
@@ -503,7 +587,7 @@ function Home() {
       <div className="workshop-links">
         <Link to="/drone-labs">Drone Labs <ArrowRight size={19} /></Link>
         <Link to="/3d-printing">3D design &amp; printing <ArrowRight size={19} /></Link>
-        <a href={BYTELAB_URL} target="_blank" rel="noreferrer">ByteLab simulator <Arrow /></a>
+        <Link to="/bytelab">ByteLab simulator <ArrowRight size={19} /></Link>
       </div>
       <WorkshopGallery />
       <ByteLabFeature />
@@ -637,8 +721,6 @@ function DroneLabs() {
           </Button>
         </div>
       </section>
-      <ByteLabFeature />
-      <WorkshopGallery />
       <Community />
     </>
   );
@@ -1226,6 +1308,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/drones" element={<Drones />} />
+          <Route path="/bytelab" element={<ByteLabPage />} />
           <Route path="/drone-labs" element={<DroneLabs />} />
           <Route path="/custom-build" element={<CustomBuild />} />
           <Route path="/3d-printing" element={<ThreeDPrinting />} />
